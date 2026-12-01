@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MigrationRehearsal — static migration rehearsal &amp; downtime gate</title>
+  <link rel="stylesheet" href="styles.css?XTransformPort=__XT_PORT__" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">MigrationRehearsal</span>
+      <span class="badge" id="version-badge">v0.2.0</span>
+      <span class="badge badge-static" title="Static rehearsal simulator — no database is ever contacted">static · estimated</span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="MigrationRehearsal tabs">
+      <button class="tab active" data-tab="dashboard" role="tab" type="button">Dashboard</button>
+      <button class="tab" data-tab="timeline" role="tab" type="button">Timeline</button>
+      <button class="tab" data-tab="risks" role="tab" type="button">Risks</button>
+      <button class="tab" data-tab="gate" role="tab" type="button">Gate</button>
+      <button class="tab" data-tab="sensitivity" role="tab" type="button">Sensitivity</button>
+      <button class="tab" data-tab="history" role="tab" type="button">History</button>
+      <button class="tab" data-tab="docs" role="tab" type="button">Docs</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div id="error-banner" class="error-banner hidden">⚠ API unreachable — is the MigrationRehearsal server running?</div>
+
+    <section id="pane-dashboard" class="pane" role="tabpanel">
+      <div class="card target-card">
+        <div class="card-title">Rehearse a migrations folder</div>
+        <div class="target-row">
+          <input id="target-input" class="target-input" type="text" spellcheck="false"
+                 placeholder="Migrations folder (or a folder with migrations/ + tables.json) — e.g. fixtures/demo-db" />
+          <select id="scale-select" class="tl-select" aria-label="Rehearsal volume scale" title="Multiply every prod row count by this factor">
+            <option value="1" selected>100 % volume</option>
+            <option value="0.5">50 % volume</option>
+            <option value="0.2">20 % volume</option>
+          </select>
+          <button class="btn" id="rehearse-btn" type="button">▶ Rehearse</button>
+          <button class="btn ghost" id="reset-btn" type="button">Demo fixture</button>
+        </div>
+        <div class="subtle" id="target-hint">Static rehearsal: steps are parsed, estimated with the documented cost model and gated on a downtime budget — nothing touches a database.</div>
+      </div>
+
+      <div class="stats" id="stat-tiles"></div>
+
+      <div class="card manifest-card">
+        <div class="card-title">Stats manifest (prod shape)</div>
+        <div id="manifest-body" class="subtle">loading…</div>
+      </div>
+
+      <div class="toolbar">
+        <div>
+          <h2 class="h-title">Risks by step</h2>
+          <div class="subtle">one card per step with findings — code chip, statement excerpt, fix recipe</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="export-json" type="button" title="Download the current report as JSON">⬇ JSON</button>
+          <button class="btn ghost" id="export-md" type="button" title="Download the current report as Markdown">⬇ MD</button>
+          <button class="btn ghost" id="export-csv" type="button" title="Download the per-step table as CSV">⬇ CSV</button>
+        </div>
+      </div>
+      <div id="risk-cards"></div>
+    </section>
+
+    <section id="pane-timeline" class="pane hidden" role="tabpanel">
+      <div class="toolbar">
+        <div>
+          <h2 class="h-title">Estimated migration timeline</h2>
+          <div class="subtle" id="timeline-subtitle">loading…</div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch swatch-run"></span> estimated duration</span>
+          <span class="legend-item"><span class="legend-swatch swatch-lock"></span> LOCK BAND (estimated write-lock window)</span>
+        </div>
+      </div>
+      <div id="timeline-body"><div class="skeleton card-skel"></div><div class="skeleton card-skel"></div><div class="skeleton card-skel"></div></div>
+    </section>
+
+    <section id="pane-risks" class="pane hidden" role="tabpanel">
+      <div class="filters" id="severity-filters"></div>
+      <div id="findings-body"></div>
+    </section>
+
+    <section id="pane-gate" class="pane hidden" role="tabpanel">
+      <div class="card target-card">
+        <div class="card-title">Downtime-budget gate</div>
+        <div class="target-row">
+          <label class="gate-label" for="gate-maxlock">Budget (max estimated write-lock window per step, seconds)</label>
+          <input id="gate-maxlock" class="target-input gate-input" type="number" min="1" max="3600" step="1" value="30" />
+          <button class="btn" id="gate-run" type="button">Run gate</button>
+        </div>
+        <div class="subtle">Blocks when any step's estimated write-lock window exceeds the budget or a critical/high finding is not baselined. (The server never exits — the verdict is data.)</div>
+      </div>
+      <div id="gate-body"><div class="empty">Run the gate to see the verdict.</div></div>
+    </section>
+
+    <section id="pane-sensitivity" class="pane hidden" role="tabpanel">
+      <div id="sensitivity-body"><div class="skeleton card-skel"></div><div class="skeleton card-skel"></div></div>
+    </section>
+
+    <section id="pane-history" class="pane hidden" role="tabpanel">
+      <div class="toolbar">
+        <div>
+          <h2 class="h-title">Rehearsal history</h2>
+          <div class="subtle">last 8 rehearsals (boot, demo restore, custom targets) — click to reopen</div>
+        </div>
+        <button class="btn ghost" id="history-refresh" type="button">↻ Refresh</button>
+      </div>
+      <div id="history-list" class="history-list"><div class="subtle">loading…</div></div>
+    </section>
+
+    <section id="pane-docs" class="pane hidden" role="tabpanel">
+      <div id="docs-body" class="docs"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">MigrationRehearsal v0.2.0 · MIT · Built by Anik Paul · CLI ⇄ UI parity · every duration/lock number is an estimate</footer>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script>window.XT_PORT = __XT_PORT__;</script>
+  <script src="app.js?XTransformPort=__XT_PORT__"></script>
+</body>
+</html>

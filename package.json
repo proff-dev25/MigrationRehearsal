@@ -1,0 +1,29 @@
+{
+  "name": "migrationrehearsal",
+  "version": "0.2.0",
+  "description": "A static migration rehearsal simulator — walks SQL migration steps against a prod-shape stats manifest, detects dangerous operations, estimates durations and write-lock windows, rehearses rollbacks and gates on a downtime budget; CLI + web UI with full parity.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "migrationrehearsal": "bin/migrationrehearsal.mjs"
+  },
+  "scripts": {
+    "cli": "tsx src/cli/index.ts",
+    "dev": "tsx watch src/server/index.ts",
+    "demo": "tsx src/cli/index.ts demo",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

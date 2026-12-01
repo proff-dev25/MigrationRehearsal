@@ -1,0 +1,7 @@
+{
+  "tables": {
+    "orders": { "rows": 12000000, "avgRowBytes": 180 },
+    "users": { "rows": 8000000, "avgRowBytes": 220 },
+    "events": { "rows": 40000000, "avgRowBytes": 64 }
+  }
+}

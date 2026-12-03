@@ -47,6 +47,7 @@
     sensitivity: $("#pane-sensitivity"),
     history: $("#pane-history"),
     docs: $("#pane-docs"),
+    creator: $("#pane-creator") /* __creator_tab_support__ */,
   };
   const errorBanner = $("#error-banner");
 
@@ -739,6 +740,7 @@
     if (name === "sensitivity" && !state.loaded.sensitivity) void loadSensitivity();
     if (name === "history" && !state.loaded.history) void loadHistory();
     if (name === "docs" && !state.loaded.docs) void loadDocs();
+    if (name === "creator") { /* __creator_tab_support__ static pane */ }
     if (name === "gate" && !state.loaded.gate) {
       state.loaded.gate = true; // gate renders on demand; nothing to prefetch
     }
